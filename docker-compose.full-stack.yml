@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: automarket-db
+    environment:
+      POSTGRES_USER: automarket
+      POSTGRES_PASSWORD: automarket
+      POSTGRES_DB: automarket
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - automarket
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U automarket"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build: ./automarket-backend
+    container_name: automarket-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - CORS_ORIGIN=http://localhost:5173
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=automarket
+      - DB_USER=automarket
+      - DB_PASSWORD=automarket
+    env_file:
+      - ./automarket-backend/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - automarket
+
+  # Frontend Web App (Production)
+  web:
+    build: ./automarket-web
+    container_name: automarket-web
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - automarket
+
+networks:
+  automarket:
+    driver: bridge
+
+volumes:
+  postgres-data:

@@ -1,0 +1,39 @@
+# Environment variables
+.env
+*.env
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Docker
+.dockerignore
+
+# Data
+data/
+*.db
+*.sqlite
+
+# Testing
+coverage/
+.nyc_output/
